@@ -29,6 +29,11 @@ This assistant specializes in exploring the rich history, geography, landmarks, 
 ## 📁 Project Structure
 
 ```text
+├── app.py                # FastAPI Web Server with REST API endpoints
+├── static/               # Frontend Assets
+│   ├── index.html        # Glassmorphic Single Page App layout
+│   ├── style.css         # Pakistani Emerald & Gold design system
+│   └── app.js            # Chat logic, marked.js parser, TTS audio narration
 ├── config.py             # Typed settings, .env auto-loader, and system prompt configuration
 ├── guide.py              # PakistanGuideBot service class managing Gemini chat sessions
 ├── main.py               # Main CLI application with Rich terminal interface
@@ -80,8 +85,21 @@ MAX_OUTPUT_TOKENS=1500
 
 ## 💻 Usage
 
-### 1. Interactive Chat Mode (Default)
-Start an ongoing conversation with contextual memory:
+### 🌐 1. Modern Web Application (FastAPI + Glassmorphism UI)
+Start the web server and open the interactive Web UI in your browser:
+```bash
+python app.py
+```
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser to experience:
+- 🏛️ **Interactive City Explorer Cards** (Islamabad, Karachi, Rawalpindi, Lahore, Peshawar, Quetta, Taxila, Thatta).
+- 🔊 **Text-to-Speech (TTS) Narration** with one-click voice playback.
+- 📋 **One-Click Markdown & Code Copying**.
+- 💬 **Real-Time Gemini 3.6 Flash Multi-Turn Conversations**.
+
+---
+
+### 🖥️ 2. Terminal Interactive Chat Mode
+Start an ongoing conversation with contextual memory in your terminal:
 ```bash
 python trip.py
 ```
@@ -97,7 +115,7 @@ python trip.py
 
 ---
 
-### 2. Fixed Question Count Mode
+### 🔢 3. Fixed Question Count Mode
 Ask a specific number of questions in sequence:
 ```bash
 python trip.py --count 3
@@ -105,7 +123,7 @@ python trip.py --count 3
 
 ---
 
-### 3. Single Query Mode (One-Shot)
+### ⚡ 4. Single Query Mode (One-Shot)
 Ask a direct question directly from the command line:
 ```bash
 python trip.py "What was the capital of Pakistan before Islamabad?"
