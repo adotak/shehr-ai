@@ -16,7 +16,7 @@ This assistant specializes in exploring the rich history, geography, landmarks, 
 
 - 🧠 **Native Gemini Multi-Turn Sessions**: Leverages `client.chats.create()` for genuine conversational memory without manual, bloated payload reconstruction.
 - 🎯 **First-Class System Instructions**: Configured via `GenerateContentConfig` to provide culturally accurate, well-researched, and structured responses.
-- 🎨 **Rich Terminal Interface**: Formatted markdown rendering, syntax highlighting, status spinners, clean panels, and structured history tables.
+- 🎨 **Rich Terminal Interface**: Formatted markdown rendering, status spinners, clean panels, and structured history tables.
 - ⚡ **Multiple Flexible Operating Modes**:
   1. **Continuous Interactive Chat** (default) with special in-session commands.
   2. **Fixed Question Count Mode** (for guided interviews and Q&A challenges).
@@ -38,7 +38,8 @@ This assistant specializes in exploring the rich history, geography, landmarks, 
 ├── guide.py              # PakistanGuideBot service class managing Gemini chat sessions
 ├── main.py               # Main CLI application with Rich terminal interface
 ├── trip.py               # Standard PEP 8 lowercase entrypoint (alias to main.py)
-├── Trip.py               # Legacy entrypoint (backward-compatibility alias)
+├── cities.py             # Data for the city cards
+├── test_app.py           # Tests (no API key needed)
 ├── requirements.txt      # Dependency specifications
 ├── .env.example          # Environment variable template
 ├── .gitignore            # Git exclusion rules
@@ -103,7 +104,7 @@ Start an ongoing conversation with contextual memory in your terminal:
 ```bash
 python trip.py
 ```
-*(You can also use `python main.py` or `python Trip.py`)*
+*(You can also use `python main.py`)*
 
 #### In-Session Commands:
 | Command | Action |
@@ -139,18 +140,14 @@ python trip.py --model gemini-3.6-flash "Tell me about the ancient ruins of Taxi
 
 ---
 
-## 🏗️ Architecture & Optimization Comparison
+## 🏗️ How the web version works
 
-| Aspect | Original Implementation | Optimized Implementation |
-| :--- | :--- | :--- |
-| **SDK Standard** | Legacy unstructured `generate_content` payload | Modern `genai.Client` & `client.chats.create()` |
-| **System Instruction** | Manually injected as user turn on every iteration (token waste) | Native `GenerateContentConfig(system_instruction=...)` |
-| **Conversation History** | Manual list manipulation (`history.append(...)`) | Managed natively by SDK chat session |
-| **User Interface** | Plain `input()` / `print()` with raw list dump | `Rich` markdown panels, spinners, and tables |
-| **Modes** | Hardcoded fixed loop only | Continuous Chat, Fixed Count, and Direct CLI Query |
-| **Error Handling** | Unhandled exceptions and crashes | Informative API / network alerts, graceful exit |
-| **Windows Console** | `UnicodeEncodeError` on emojis / utf-8 | Automatic UTF-8 stream reconfiguration |
-| **Configuration** | Hardcoded model name | Centralized dataclass in `config.py` + `.env` |
+- **Private chats:** the conversation lives in your browser tab and is sent along with each question. The server stores
+  nothing, so visitors never see each other's chats, and it runs fine on serverless hosts such as Vercel.
+- **Safe rendering:** the AI's markdown is cleaned with DOMPurify before it is shown.
+- **Clear errors:** a missing key, a busy model and a connection problem each give their own message.
+
+Run the tests with `pip install pytest httpx && pytest`.
 
 ---
 

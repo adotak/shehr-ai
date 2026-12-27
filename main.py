@@ -20,7 +20,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from config import settings
-from guide import PakistanGuideBot
+from guide import GuideError, PakistanGuideBot
 
 console = Console()
 
@@ -87,11 +87,15 @@ def ask_and_display(bot: PakistanGuideBot, question: str, turn_idx: Optional[int
     console.print(f"\n[bold blue]> {turn_prefix}You:[/bold blue] {question}")
 
     # Use interactive spinner only when attached to a real interactive terminal
-    if sys.stdout.isatty():
-        with console.status("[bold green]Thinking & exploring Pakistan's heritage...[/bold green]", spinner="dots"):
+    try:
+        if sys.stdout.isatty():
+            with console.status("[bold green]Thinking & exploring Pakistan's heritage...[/bold green]", spinner="dots"):
+                answer = bot.ask(question)
+        else:
             answer = bot.ask(question)
-    else:
-        answer = bot.ask(question)
+    except GuideError as err:
+        console.print(f"[bold red]{err}[/bold red]\n")
+        return
 
     console.print(
         Panel(

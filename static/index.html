@@ -11,10 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   
-  <!-- Marked.js for Markdown Parsing & Highlight.js for Code -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- Markdown rendering, and cleaning of the HTML it produces -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="/static/style.css" />
@@ -106,10 +105,12 @@
             <textarea
               id="user-input"
               rows="1"
+              maxlength="2000"
+              aria-label="Your question"
               placeholder="Ask anything about Pakistan's capitals, history, or heritage..."
               autofocus
             ></textarea>
-            <button id="btn-send" class="btn-send" title="Send message (Enter)">
+            <button id="btn-send" class="btn-send" aria-label="Send" title="Send message (Enter)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>

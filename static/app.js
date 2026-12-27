@@ -11,21 +11,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const welcomeHero = document.getElementById('welcome-hero');
 
   let isGenerating = false;
+  // This chat lives only in this page. It is sent with each question so the guide can follow along.
+  let conversation = [];
+  const MAX_HISTORY = 20;
+  let currentChat = 0;
   let synth = window.speechSynthesis;
   let activeUtterance = null;
 
   // Initialize marked.js parser
   if (typeof marked !== 'undefined') {
-    marked.setOptions({
-      highlight: function (code, lang) {
-        if (typeof hljs !== 'undefined' && lang && hljs.getLanguage(lang)) {
-          return hljs.highlight(code, { language: lang }).value;
-        }
-        return code;
-      },
-      breaks: true,
-      gfm: true,
-    });
+    marked.setOptions({ breaks: true, gfm: true });
+  }
+
+  // The answer comes from an AI, so its HTML is cleaned before it is shown. Without both libraries
+  // (for example if the CDN is blocked) it is shown as plain text.
+  function renderMarkdown(target, text) {
+    if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+      target.innerHTML = DOMPurify.sanitize(marked.parse(text));
+    } else {
+      target.style.whiteSpace = 'pre-wrap';
+      target.textContent = text;
+    }
   }
 
   // 1. Fetch & Populate Featured Cities
@@ -37,7 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       cityCarousel.innerHTML = '';
       cities.forEach((city) => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
         card.className = 'city-card';
         card.innerHTML = `
           <div class="city-card-top">
@@ -81,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bubble.textContent = rawContent;
     } else {
       // Parse markdown for model output
-      bubble.innerHTML = typeof marked !== 'undefined' ? marked.parse(rawContent) : rawContent;
+      renderMarkdown(bubble, rawContent);
 
       // Add Action Bar (Copy & Text-to-Speech)
       const actions = document.createElement('div');
@@ -215,6 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
     userInput.value = '';
     userInput.style.height = 'auto';
 
+    const chatId = currentChat;
     appendMessage('user', question);
     showTypingIndicator();
     isGenerating = true;
@@ -224,18 +232,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: question }),
+        body: JSON.stringify({ message: question, history: conversation.slice(-MAX_HISTORY) }),
       });
 
       removeTypingIndicator();
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        appendMessage('model', `❌ Error: ${errorData.detail || 'Failed to generate response.'}`);
+        const detail = typeof errorData.detail === 'string' ? errorData.detail : 'That question could not be sent.';
+        appendMessage('model', `❌ ${detail}`);
         return;
       }
 
       const data = await response.json();
+      if (chatId !== currentChat) return; // the chat was reset while waiting
+      conversation.push({ role: 'user', text: question }, { role: 'model', text: data.answer });
       appendMessage('model', data.answer);
     } catch (err) {
       removeTypingIndicator();
@@ -248,13 +259,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 5. Reset Conversation
-  btnReset.addEventListener('click', async () => {
+  btnReset.addEventListener('click', () => {
     if (synth && synth.speaking) synth.cancel();
-    try {
-      await fetch('/api/reset', { method: 'POST' });
-    } catch (e) {
-      console.warn('Reset error:', e);
-    }
+    conversation = [];
+    currentChat += 1;
 
     // Clear messages and restore welcome hero
     chatStream.innerHTML = '';

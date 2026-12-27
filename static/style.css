@@ -291,6 +291,8 @@ body::before {
 }
 
 .city-card {
+  font: inherit;
+  color: inherit;
   flex: 0 0 200px;
   background: rgba(8, 28, 18, 0.85);
   border: 1px solid rgba(229, 184, 66, 0.15);
