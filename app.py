@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -49,8 +49,10 @@ def get_client():
 
 
 @app.get("/", include_in_schema=False)
-def root() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+def root() -> Response:
+    index = STATIC_DIR / "index.html"
+    # Vercel can serve static/ from its CDN and leave it out of the server bundle.
+    return FileResponse(index) if index.exists() else RedirectResponse("/static/index.html")
 
 
 @app.get("/api/health")
@@ -84,7 +86,7 @@ def chat_endpoint(payload: ChatRequest) -> ChatResponse:
         raise HTTPException(429 if err.busy else 502, str(err)) from err
 
 
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR, check_dir=False), name="static")
 
 
 def start() -> None:

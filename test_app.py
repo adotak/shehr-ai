@@ -1,3 +1,7 @@
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -69,3 +73,15 @@ def test_terminal_bot_remembers_and_resets(gemini):
     assert len(bot.history) == 2
     bot.reset_conversation()
     assert bot.history == [] and gemini.histories[-1] == []
+
+
+def test_starts_when_static_files_are_not_in_the_bundle(tmp_path):
+    here = Path(__file__).parent
+    for source in ("app.py", "cities.py", "config.py", "guide.py"):
+        shutil.copy(here / source, tmp_path)
+    check = (
+        "from fastapi.testclient import TestClient; import app; c = TestClient(app.app); "
+        "assert c.get('/api/health').status_code == 200; "
+        "assert c.get('/', follow_redirects=False).headers['location'] == '/static/index.html'"
+    )
+    subprocess.run([sys.executable, "-c", check], cwd=tmp_path, check=True)
