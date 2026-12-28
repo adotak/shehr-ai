@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import sys
@@ -75,7 +76,7 @@ def test_terminal_bot_remembers_and_resets(gemini):
     assert bot.history == [] and gemini.histories[-1] == []
 
 
-def test_starts_when_static_files_are_not_in_the_bundle(tmp_path):
+def test_starts_with_blank_settings_and_static_files_outside_the_bundle(tmp_path):
     here = Path(__file__).parent
     for source in ("app.py", "cities.py", "config.py", "guide.py"):
         shutil.copy(here / source, tmp_path)
@@ -84,4 +85,5 @@ def test_starts_when_static_files_are_not_in_the_bundle(tmp_path):
         "assert c.get('/api/health').status_code == 200; "
         "assert c.get('/', follow_redirects=False).headers['location'] == '/static/index.html'"
     )
-    subprocess.run([sys.executable, "-c", check], cwd=tmp_path, check=True)
+    blank = {name: "" for name in ("GEMINI_MODEL", "TEMPERATURE", "MAX_OUTPUT_TOKENS")}
+    subprocess.run([sys.executable, "-c", check], cwd=tmp_path, env={**os.environ, **blank}, check=True)

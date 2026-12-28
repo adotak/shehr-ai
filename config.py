@@ -15,14 +15,19 @@ else:
     load_dotenv()
 
 
+def _setting(name: str, default: str) -> str:
+    """Read a setting. One left blank, as in a copied .env.example, counts as not set."""
+    return os.getenv(name, "").strip() or default
+
+
 @dataclass(frozen=True)
 class Settings:
     """Application settings and model hyperparameters."""
 
-    api_key: str = os.getenv("GEMINI_API_KEY", "")
-    model_name: str = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
-    temperature: float = float(os.getenv("TEMPERATURE", "0.2"))
-    max_output_tokens: int = int(os.getenv("MAX_OUTPUT_TOKENS", "1500"))
+    api_key: str = _setting("GEMINI_API_KEY", "")
+    model_name: str = _setting("GEMINI_MODEL", "gemini-3.6-flash")
+    temperature: float = float(_setting("TEMPERATURE", "0.2"))
+    max_output_tokens: int = int(_setting("MAX_OUTPUT_TOKENS", "1500"))
 
     # System instruction tailored for Pakistan's historical and present capitals
     system_instruction: str = (
