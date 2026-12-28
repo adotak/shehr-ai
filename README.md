@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Google GenAI SDK](https://img.shields.io/badge/Google%20GenAI-2.9.0%2B-green.svg?logo=google)](https://ai.google.dev/)
-[![Gemini](https://img.shields.io/badge/Model-Gemini%203.6%20Flash-orange.svg)](https://ai.google.dev/gemini-api/docs/models/gemini)
+[![Gemini](https://img.shields.io/badge/Model-Gemini%20Flash-orange.svg)](https://ai.google.dev/gemini-api/docs/models/gemini)
 [![Rich](https://img.shields.io/badge/CLI-Rich%20Terminal%20UI-purple.svg)](https://rich.readthedocs.io/)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
@@ -76,8 +76,7 @@ cp .env.example .env
 Open `.env` and add your Google Gemini API key:
 ```env
 GEMINI_API_KEY=your_actual_gemini_api_key_here
-GEMINI_MODEL=gemini-3.6-flash
-TEMPERATURE=0.2
+GEMINI_MODEL=gemini-3.5-flash-lite
 MAX_OUTPUT_TOKENS=1500
 ```
 > 🔑 Get a Gemini API key for free at [Google AI Studio](https://aistudio.google.com/).
@@ -95,7 +94,7 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser to exper
 - 🏛️ **Interactive City Explorer Cards** (Islamabad, Karachi, Rawalpindi, Lahore, Peshawar, Quetta, Taxila, Thatta).
 - 🔊 **Text-to-Speech (TTS) Narration** with one-click voice playback.
 - 📋 **One-Click Markdown & Code Copying**.
-- 💬 **Real-Time Gemini 3.6 Flash Multi-Turn Conversations**.
+- 💬 **Multi-Turn Gemini Conversations**.
 
 ---
 
@@ -156,8 +155,8 @@ Run the tests with `pip install pytest httpx && pytest`.
 | Variable | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | `string` | *(Required)* | Your Google Gemini API authentication key |
-| `GEMINI_MODEL` | `string` | `gemini-3.6-flash` | Gemini model name |
-| `TEMPERATURE` | `float` | `0.2` | Creativity temperature (0.0 = deterministic, 1.0 = creative) |
+| `GEMINI_MODEL` | `string` | `gemini-3.5-flash-lite` | Gemini model name |
+| `GEMINI_BACKUP_MODEL` | `string` | `gemini-3.6-flash` | Used when the first model is overloaded or too slow |
 | `MAX_OUTPUT_TOKENS` | `int` | `1500` | Maximum token length per model response |
 
 ---

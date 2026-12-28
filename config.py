@@ -25,8 +25,9 @@ class Settings:
     """Application settings and model hyperparameters."""
 
     api_key: str = _setting("GEMINI_API_KEY", "")
-    model_name: str = _setting("GEMINI_MODEL", "gemini-3.6-flash")
-    temperature: float = float(_setting("TEMPERATURE", "0.2"))
+    model_name: str = _setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    # Used when the first model is overloaded, too slow or over its free limit.
+    backup_model: str = _setting("GEMINI_BACKUP_MODEL", "gemini-3.6-flash")
     max_output_tokens: int = int(_setting("MAX_OUTPUT_TOKENS", "1500"))
 
     # System instruction tailored for Pakistan's historical and present capitals
@@ -41,8 +42,9 @@ class Settings:
         "- Practical travel advice, heritage facts, and itineraries.\n\n"
         "Guidelines:\n"
         "1. Provide rich, accurate, and structured responses using markdown headings, bullet points, and bold text.\n"
-        "2. Keep the tone warm, welcoming, and knowledgeable.\n"
-        "3. If a question is entirely unrelated to Pakistan, its cities, history, culture, or geography, "
+        "2. Be concise: usually under 200 words, longer only when the user asks for detail or an itinerary.\n"
+        "3. Keep the tone warm, welcoming, and knowledgeable.\n"
+        "4. If a question is entirely unrelated to Pakistan, its cities, history, culture, or geography, "
         "politely guide the user back to exploring Pakistan's capitals and heritage."
     )
 

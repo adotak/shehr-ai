@@ -29,7 +29,7 @@ def print_banner() -> None:
     """Display an attractive welcome banner."""
     welcome_text = (
         "[bold cyan]Pakistan Capitals & Heritage AI Guide[/bold cyan]\n"
-        "[dim]Powered by Google Gemini 3.6 Flash[/dim]\n\n"
+        "[dim]Powered by Google Gemini[/dim]\n\n"
         "[italic green]Explore the history, culture, geography, and landmarks of "
         "Pakistan's federal, provincial, and ancient capitals![/italic green]"
     )

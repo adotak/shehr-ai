@@ -19,13 +19,18 @@ class FakeClient:
     def __init__(self):
         self.histories = []
         self.error = None
+        self.down = ()  # models that fail
+        self.models = []
         self.chats = self
 
     def create(self, model, config, history):
+        self.models.append(model)
         self.histories.append([(c.role, c.parts[0].text) for c in history])
         return self
 
     def send_message(self, text):
+        if self.models[-1] in self.down:
+            raise APIError(503, {"error": {"message": "overloaded", "code": 503}})
         if self.error:
             raise self.error
         return SimpleNamespace(text=f"About {text}")
@@ -76,6 +81,17 @@ def test_terminal_bot_remembers_and_resets(gemini):
     assert bot.history == [] and gemini.histories[-1] == []
 
 
+def test_backup_model_answers_when_the_first_is_overloaded(gemini):
+    first, backup = guide.settings.model_name, guide.settings.backup_model
+    gemini.down = (first,)
+    bot = guide.PakistanGuideBot(client=gemini)
+    assert bot.ask("Quetta") == "About Quetta"
+    gemini.down = ()
+    assert bot.ask("Lahore") == "About Lahore"
+    assert gemini.models == [first, backup, first]
+    assert gemini.histories[-1] == [("user", "Quetta"), ("model", "About Quetta")]
+
+
 def test_starts_with_blank_settings_and_static_files_outside_the_bundle(tmp_path):
     here = Path(__file__).parent
     for source in ("app.py", "cities.py", "config.py", "guide.py"):
@@ -85,5 +101,5 @@ def test_starts_with_blank_settings_and_static_files_outside_the_bundle(tmp_path
         "assert c.get('/api/health').status_code == 200; "
         "assert c.get('/', follow_redirects=False).headers['location'] == '/static/index.html'"
     )
-    blank = {name: "" for name in ("GEMINI_MODEL", "TEMPERATURE", "MAX_OUTPUT_TOKENS")}
+    blank = {name: "" for name in ("GEMINI_MODEL", "GEMINI_BACKUP_MODEL", "MAX_OUTPUT_TOKENS")}
     subprocess.run([sys.executable, "-c", check], cwd=tmp_path, env={**os.environ, **blank}, check=True)
