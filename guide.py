@@ -34,7 +34,13 @@ class PakistanGuideBot:
             )
 
         self.model_name = model_name or settings.model_name
-        self.client = client or genai.Client(api_key=self.api_key)
+        self.client = client or genai.Client(
+            api_key=self.api_key,
+            # Gemini is sometimes overloaded for a moment (error 503); try again before giving up.
+            http_options=types.HttpOptions(
+                retry_options=types.HttpRetryOptions(attempts=4, http_status_codes=[500, 502, 503, 504])
+            ),
+        )
         self.chat_session: Any = None
         self._conversation_log: List[dict] = list(history or [])
         self._init_chat()
@@ -45,6 +51,8 @@ class PakistanGuideBot:
             system_instruction=settings.system_instruction,
             temperature=settings.temperature,
             max_output_tokens=settings.max_output_tokens,
+            # Travel questions don't need long reasoning, which made answers take up to 30 seconds.
+            thinking_config=types.ThinkingConfig(thinking_level="low"),
         )
         self.chat_session = self.client.chats.create(
             model=self.model_name,
